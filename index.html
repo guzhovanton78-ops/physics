@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Лава-лампа: кипение с фазовым переходом</title>
+  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=pLAna8e91aZ0zvp3g3Qzie0Fd8313whhiVVNyQbDjXHdTICoznwG0xKEqGNrHMX4-xebmBP4IAsRCqKOcTPDf6K8i0JlIcVCc60t_I-uDegYCMXd86t_k4xB7IKBB1oK8OTOSYyS2yr0ffCMrcac934Gyh0u5-Twdnj8MXNNqZa28q-CuR_B-WNRGdz1r3Q7sHWHKObhzeCpZSXgFCLdhUP7vPFpivbY_2Cjsjv6Zs1qKpeC6ZEmGHPLJWVnPH-oqcoRjQaOdwiE61Jj_bqihiM6gHSaEJiTVtcRxTnDZerCdEL4C1T1GhNDVz-8S1OxjJ41SsOUjRuswYVMIVphwdF8QasqgneEE5bowE8HwgC9IzmxW9QFap9Z8iLeI_Dh60T6LvkRmNvt6E7ef7SbEkSKRd7li3fZtWjsjoEvDdXjNpiNPf1cgX6QkOJ0i2S3AW8CaM6J5RRkdgjCZcX87ZU3ih16eFApDv5aGqZVjg5We4geEFA0fTUuVaTRiO9Zb99OCq6uI6g0su2juPtuihLKScP9jN9Zk6T0IO8kBc2ESeE7B_tauiDA-oKelYQxXRtXEoTTXeVSt7JnZUg2R8Twjv-3QN1eFayz-9iSw7F457zdiQX_YNo7IW5MyQStm2Rk17e73ieK2BpjB1QPkK2o8rdgG53gXm8OcMfxZVZoh9QSeomMq0J61uTZTXauafQvcl0vYesPke8GMIXa2c9YHQ3wfGghB7yf5tIlAW_nGEJoG7rE0OGbCp9gd-Q0umBKGSr5nK8IUWqAe-v4A6JJpU_dAw2WbkjLtpMtw3WDdveYYqJABbV7OZxULGEmcgsIB5eMVqOMi86mg9XL7gXkYaWgKAFBNmlRwoZDMcRDbP6ZShzLYJET6FTjw6gRjt-l5uv96Uvppf0SRixcERe1OUjcptxMJKF8xb_pZ_eBnh7t9g79L-tDUtI8xR3LlGvTtCON_-dxvHQ0izAkhVZfa02R90sGO9H9-8iJD6Xfoo0rZeNMAptau4O8256RgWI3E4g6p0QWmlaRcqdN6uusVbgSJj1c-0SO2YWNf99b3MQEwomHOs7xYURke23ouBY7zFtXVN50rVhmOwsKhQ" charset="UTF-8"></script><style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+      background: linear-gradient(145deg, #1a2a3a 0%, #0f1a24 100%);
+      min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; padding: 20px; color: #e0e8f0;
+    }
+    .app {
+      max-width: 1100px; width: 100%;
+      background: rgba(20, 30, 45, 0.8); backdrop-filter: blur(10px);
+      border-radius: 36px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.8);
+      padding: 25px 30px 30px; border: 1px solid rgba(100,180,255,0.2);
+    }
+    h1 {
+      font-size: 2rem; font-weight: 700; text-align: center; margin-bottom: 6px;
+      background: linear-gradient(90deg, #ff8a5c, #ffd966, #6ec3ff);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+    }
+    .subtitle {
+      text-align: center; color: #8aaec9; font-size: 1rem; margin-bottom: 22px;
+      border-bottom: 1px dashed #2a4a66; padding-bottom: 12px;
+    }
+    .main-panel { display: flex; flex-wrap: wrap; gap: 25px; justify-content: center; align-items: flex-start; }
+    .canvas-wrap {
+      flex: 2 1 500px; display: flex; flex-direction: column; align-items: center;
+      background: #0e1620; border-radius: 28px; padding: 12px 12px 6px;
+      box-shadow: 0 0 0 1px #2a4a66, 0 15px 35px -10px black;
+    }
+    canvas {
+      display: block; width: 100%; height: auto; max-width: 540px; aspect-ratio: 1/1;
+      border-radius: 22px; background: #111f2e; box-shadow: inset 0 0 40px #00000055;
+      transition: all 0.2s;
+    }
+    .legend { display: flex; gap: 20px; margin-top: 10px; font-size: 0.85rem; color: #6d8faa; justify-content: center; padding: 6px 0; }
+    .legend span::before {
+      content: ''; display: inline-block; width: 12px; height: 12px; border-radius: 50%;
+      margin-right: 5px; vertical-align: middle;
+    }
+    .legend .slow::before { background: #4a8fd8; }
+    .legend .fast::before { background: #ff7a4a; }
+    .legend .glued::before { background: #a8d8ff; }
+    .legend .ghost::before { background: #ffd966; box-shadow: 0 0 8px #ffd966; }
+    .controls { flex: 1.2 1 300px; display: flex; flex-direction: column; gap: 18px; justify-content: center; }
+    .slider-card {
+      background: #16212e; border-radius: 22px; padding: 16px 20px;
+      border: 1px solid #2a4a66; box-shadow: 0 8px 20px -5px black;
+    }
+    .slider-card label {
+      display: flex; justify-content: space-between; font-weight: 600;
+      margin-bottom: 8px; font-size: 1rem;
+    }
+    .slider-card.floor label { color: #ff9a6b; }
+    .slider-card.ceiling label { color: #6ec3ff; }
+    .slider-card.gravity label { color: #b8a0ff; }
+    .slider-card label span:last-child {
+      background: #0e1620; padding: 2px 12px; border-radius: 30px;
+      font-size: 0.9rem; font-weight: 600; border: 1px solid #2a4a66;
+    }
+    .slider-card.floor label span:last-child { color: #ffb08a; }
+    .slider-card.ceiling label span:last-child { color: #8ed0ff; }
+    .slider-card.gravity label span:last-child { color: #c9b8ff; }
+    input[type=range] { width: 100%; height: 8px; -webkit-appearance: none; border-radius: 10px; outline: none; margin: 4px 0; }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 24px; height: 24px; background: white;
+      border-radius: 50%; cursor: pointer; transition: 0.1s;
+    }
+    .floor input[type=range] { background: linear-gradient(90deg, #3a1a0a, #ff6a3a); }
+    .floor input[type=range]::-webkit-slider-thumb { border: 3px solid #ff6a3a; box-shadow: 0 0 12px #ff6a3a88; }
+    .ceiling input[type=range] { background: linear-gradient(90deg, #0a1a2a, #6ec3ff); }
+    .ceiling input[type=range]::-webkit-slider-thumb { border: 3px solid #6ec3ff; box-shadow: 0 0 12px #6ec3ff88; }
+    .gravity input[type=range] { background: linear-gradient(90deg, #1a1a2a, #b8a0ff); }
+    .gravity input[type=range]::-webkit-slider-thumb { border: 3px solid #b8a0ff; box-shadow: 0 0 12px #b8a0ff88; }
+    .stats {
+      display: flex; flex-wrap: wrap; gap: 8px 14px; justify-content: center;
+      background: #0e1620; padding: 10px 16px; border-radius: 20px;
+      border: 1px solid #2a4a66; font-size: 0.9rem; margin-top: 4px;
+    }
+    .stats div span { font-weight: 700; color: #ffd966; }
+    .hint {
+      text-align: center; font-size: 0.85rem; color: #6d8faa; margin-top: 16px;
+      padding: 10px; background: #0e1620aa; border-radius: 16px; border: 1px dashed #2a4a66;
+    }
+    footer { margin-top: 18px; color: #3f5f7a; font-size: 0.85rem; text-align: center; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <h1>🔥 Лава-лампа ❄️</h1>
+  <div class="subtitle">На плите шарики «вскипают» и на секунду становятся проницаемыми</div>
+
+  <div class="main-panel">
+    <div class="canvas-wrap">
+      <canvas id="simCanvas" width="540" height="540"></canvas>
+      <div class="legend">
+        <span class="slow">медленные</span>
+        <span class="fast">быстрые</span>
+        <span class="glued">в группе</span>
+        <span class="ghost">вскипевшие</span>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="slider-card floor">
+        <label>🔥 Температура пола <span id="floorVal">200 °C</span></label>
+        <input type="range" id="floorSlider" min="0" max="200" value="200" step="5">
+        <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: #8a6a5a; margin-top: 6px;">
+          <span>0 °C</span><span>100 °C</span><span>200 °C</span>
+        </div>
+      </div>
+
+      <div class="slider-card ceiling">
+        <label>❄️ Температура потолка <span id="ceilVal">-50 °C</span></label>
+        <input type="range" id="ceilSlider" min="-50" max="100" value="-50" step="5">
+        <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: #5a7a8a; margin-top: 6px;">
+          <span>-50 °C</span><span>25 °C</span><span>100 °C</span>
+        </div>
+      </div>
+
+      <div class="slider-card gravity">
+        <label>🌍 Гравитация <span id="gravVal">0.1</span></label>
+        <input type="range" id="gravSlider" min="0" max="0.1" value="0.1" step="0.005">
+        <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: #7a6a9a; margin-top: 6px;">
+          <span>0</span><span>0.05</span><span>0.1</span>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div>В группе: <span id="gluedCount">0</span></div>
+        <div>Свободных: <span id="freeCount">0</span></div>
+        <div>Проницаемых: <span id="ghostCount">0</span></div>
+      </div>
+
+      <div class="hint">
+        💡 Шарик, коснувшийся горячей плиты, на секунду становится проницаемым (жёлтым) — он может пройти сквозь каплю, и она вскипает изнутри.
+      </div>
+    </div>
+  </div>
+</div>
+<footer>🔬 Интерактивная физика · фазовый переход и кипение</footer>
+
+<script>
+  (function(){
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+    const W = 540, H = 540;
+    canvas.width = W;
+    canvas.height = H;
+
+    const floorSlider = document.getElementById('floorSlider');
+    const ceilSlider = document.getElementById('ceilSlider');
+    const gravSlider = document.getElementById('gravSlider');
+    const floorVal = document.getElementById('floorVal');
+    const ceilVal = document.getElementById('ceilVal');
+    const gravVal = document.getElementById('gravVal');
+    const gluedCountEl = document.getElementById('gluedCount');
+    const freeCountEl = document.getElementById('freeCount');
+    const ghostCountEl = document.getElementById('ghostCount');
+
+    let floorTemp = 200;
+    let ceilTemp = -50;
+    let gravity = 0.1;
+
+    const molecules = [];
+    const NUM_MOLECULES = 110;
+
+    const RADIUS = 5;
+    const ATTRACT_RADIUS = 38;
+    const ATTRACT_FORCE = 0.04;
+    const MAX_SPEED = 4.5;
+    const HEAT_IMPULSE = 1.8;
+
+    const GLUE_DISTANCE = RADIUS * 2.8;
+    const GLUE_STRENGTH = 0.12;
+    const CEILING_ZONE = 35;
+    const CEILING_STICK_FALLOFF = 50;
+    const DETACH_GROUP_SIZE = 5;
+    const REPULSION_STRENGTH = 0.15;
+    const MIN_DISTANCE = RADIUS * 2.05;
+
+    const BOIL_IMPULSE = 2.5;
+    const BOIL_TRANSFER_RADIUS = 15;
+
+    // Фазовый переход: время проницаемости
+    const GHOST_DURATION = 1.0;      // секунд
+    const GHOST_IMPULSE_MULT = 2.0;  // усиление импульса для проницаемых
+
+    let time = 0;
+
+    function initMolecules() {
+      molecules.length = 0;
+      for (let i = 0; i < NUM_MOLECULES; i++) {
+        molecules.push({
+          x: RADIUS + Math.random() * (W - 2 * RADIUS),
+          y: RADIUS + Math.random() * (H - 2 * RADIUS),
+          vx: (Math.random() - 0.5) * 2,
+          vy: (Math.random() - 0.5) * 2,
+          glued: false,
+          groupId: null,
+          heat: 0,
+          ghostTimer: 0    // >0 — шарик проницаемый
+        });
+      }
+    }
+
+    function tempGradient(y) {
+      const t = 1 - y / H;
+      return ceilTemp + (floorTemp - ceilTemp) * t;
+    }
+
+    function updateSimulation() {
+      const dt = 0.016;
+      time += dt;
+
+      // 1. Группы слипшихся
+      const visited = new Set();
+      const groups = [];
+      for (let i = 0; i < molecules.length; i++) {
+        const m = molecules[i];
+        if (!m.glued || visited.has(m)) continue;
+        const queue = [m];
+        const group = [];
+        visited.add(m);
+        while (queue.length > 0) {
+          const cur = queue.shift();
+          group.push(cur);
+          for (let j = 0; j < molecules.length; j++) {
+            const other = molecules[j];
+            if (visited.has(other) || !other.glued) continue;
+            const dist = Math.hypot(other.x - cur.x, other.y - cur.y);
+            if (dist < GLUE_DISTANCE * 1.5) {
+              visited.add(other);
+              queue.push(other);
+            }
+          }
+        }
+        const gid = groups.length;
+        for (let member of group) member.groupId = gid;
+        groups.push(group);
+      }
+
+      // 2. Отрыв крупных групп у потолка
+      for (let g of groups) {
+        const avgY = g.reduce((s, m) => s + m.y, 0) / g.length;
+        if (avgY < CEILING_ZONE && g.length >= DETACH_GROUP_SIZE) {
+          for (let m of g) m.vy += 0.3 + Math.random() * 0.3;
+        }
+      }
+
+      // 3. Основная физика
+      for (let i = 0; i < molecules.length; i++) {
+        const m = molecules[i];
+        const localTemp = tempGradient(m.y);
+        const tempFactor = Math.max(0.05, Math.min(1.8, (localTemp + 30) / 80));
+
+        // Обновляем таймер проницаемости
+        if (m.ghostTimer > 0) {
+          m.ghostTimer -= dt;
+          if (m.ghostTimer <= 0) {
+            m.ghostTimer = 0;
+          }
+        }
+        const isGhost = m.ghostTimer > 0;
+
+        // Гравитация
+        const group = m.glued ? groups.find(g => g.includes(m)) : null;
+        const massFactor = group ? Math.min(3, 1 + group.length * 0.1) : 1.0;
+        m.vy += gravity * massFactor * 0.05;
+
+        // Притяжение и отталкивание
+        for (let j = 0; j < molecules.length; j++) {
+          if (i === j) continue;
+          const other = molecules[j];
+          const otherGhost = other.ghostTimer > 0;
+
+          // Проницаемые не взаимодействуют физически (только притяжение для свободных)
+          const skipCollision = isGhost || otherGhost;
+
+          const dx = other.x - m.x;
+          const dy = other.y - m.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 0.1) continue;
+
+          if (!skipCollision && dist < MIN_DISTANCE) {
+            const overlap = MIN_DISTANCE - dist;
+            const force = REPULSION_STRENGTH * (overlap / MIN_DISTANCE);
+            m.vx -= (dx / dist) * force;
+            m.vy -= (dy / dist) * force;
+          }
+          if (!m.glued && !other.glued && dist < ATTRACT_RADIUS) {
+            const force = ATTRACT_FORCE * (1 - dist / ATTRACT_RADIUS);
+            m.vx += (dx / dist) * force;
+            m.vy += (dy / dist) * force;
+          }
+        }
+
+        // Слипание (проницаемые не слипаются)
+        if (!m.glued && !isGhost) {
+          for (let j = 0; j < molecules.length; j++) {
+            if (i === j) continue;
+            const other = molecules[j];
+            if (other.glued || other.ghostTimer > 0) continue;
+            const dist = Math.hypot(other.x - m.x, other.y - m.y);
+            if (dist < GLUE_DISTANCE && Math.random() < 0.05) {
+              m.glued = true;
+              other.glued = true;
+              m.vx *= 0.5; m.vy *= 0.5;
+              other.vx *= 0.5; other.vy *= 0.5;
+              break;
+            }
+          }
+        }
+
+        // Удержание в группе + прилипание к потолку
+        if (m.glued && !isGhost) {
+          let cx = 0, cy = 0, count = 0;
+          for (let j = 0; j < molecules.length; j++) {
+            if (i === j) continue;
+            const other = molecules[j];
+            if (!other.glued) continue;
+            const dist = Math.hypot(other.x - m.x, other.y - m.y);
+            if (dist < GLUE_DISTANCE * 2) {
+              cx += other.x; cy += other.y; count++;
+            }
+          }
+          if (count > 0) {
+            cx /= count; cy /= count;
+            const dx = cx - m.x;
+            const dy = cy - m.y;
+            const dist = Math.hypot(dx, dy) || 1;
+            m.vx += (dx / dist) * GLUE_STRENGTH;
+            m.vy += (dy / dist) * GLUE_STRENGTH;
+          }
+
+          if (m.y < CEILING_ZONE + CEILING_STICK_FALLOFF) {
+            const distCeil = Math.max(0, m.y - RADIUS);
+            const stickFactor = Math.max(0, 1 - distCeil / CEILING_STICK_FALLOFF);
+            if (stickFactor > 0) {
+              m.vy *= (1 - 0.3 * stickFactor);
+              m.vx *= (1 - 0.15 * stickFactor);
+              if (m.y < RADIUS + 2) {
+                m.y = RADIUS + 2;
+                if (m.vy < 0) m.vy = 0;
+              }
+            }
+          }
+        }
+
+        // Тепловое движение
+        m.vx += (Math.random() - 0.5) * 0.12 * tempFactor;
+        m.vy += (Math.random() - 0.5) * 0.12 * tempFactor;
+
+        // Ограничение скорости (для проницаемых — чуть выше)
+        const sp = Math.hypot(m.vx, m.vy);
+        const maxSp = isGhost ? MAX_SPEED * 1.5 : (m.glued ? 3.0 : MAX_SPEED);
+        if (sp > maxSp) {
+          m.vx = (m.vx / sp) * maxSp;
+          m.vy = (m.vy / sp) * maxSp;
+        }
+
+        // Движение
+        m.x += m.vx;
+        m.y += m.vy;
+
+        // Границы
+        if (m.x < RADIUS) { m.x = RADIUS; m.vx *= -0.8; }
+        if (m.x > W - RADIUS) { m.x = W - RADIUS; m.vx *= -0.8; }
+        if (m.y < RADIUS) { m.y = RADIUS; m.vy *= -0.7; }
+        if (m.y > H - RADIUS) { m.y = H - RADIUS; m.vy *= -0.6; }
+
+        // ПОЛ: нагрев, кипение, фазовый переход
+        if (m.y > H - RADIUS - 5) {
+          const heatFactor = Math.max(0, floorTemp / 150);
+          if (heatFactor > 0.1) {
+            m.heat += 0.02 * heatFactor;
+
+            // Фазовый переход: касание горячей плиты делает шарик проницаемым
+            if (heatFactor > 0.4 && m.ghostTimer <= 0) {
+              // Шанс срабатывания (чтобы не все сразу)
+              if (Math.random() < 0.15 * heatFactor) {
+                m.ghostTimer = GHOST_DURATION;
+                // Мощный импульс вверх
+                m.vy -= HEAT_IMPULSE * heatFactor * GHOST_IMPULSE_MULT * (0.8 + Math.random() * 0.5);
+                m.vx += (Math.random() - 0.5) * 1.0 * heatFactor;
+                // Отклеиваем от группы
+                if (m.glued) {
+                  m.glued = false;
+                  m.groupId = null;
+                }
+                m.heat = 0;
+              }
+            }
+
+            // Обычный нагрев (без фазового перехода)
+            if (m.heat > 0.5 || Math.random() < 0.1 * heatFactor) {
+              m.vy -= HEAT_IMPULSE * heatFactor * (0.8 + Math.random() * 0.5);
+              m.vx += (Math.random() - 0.5) * 0.8 * heatFactor;
+              m.heat *= 0.3;
+            }
+
+            // Разбиваем группу при сильном нагреве
+            if (m.glued && heatFactor > 0.5 && Math.random() < 0.1) {
+              m.glued = false;
+              m.groupId = null;
+              m.vx += (Math.random() - 0.5) * 1.5;
+              m.vy -= 1.0;
+            }
+          }
+        } else {
+          m.heat *= 0.98;
+        }
+
+        // Передача тепла вверх по капле
+        if (m.glued && m.heat > 0.3 && !isGhost) {
+          for (let j = 0; j < molecules.length; j++) {
+            if (i === j) continue;
+            const other = molecules[j];
+            if (!other.glued) continue;
+            const dx = other.x - m.x;
+            const dy = other.y - m.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < BOIL_TRANSFER_RADIUS && dy < 0) {
+              other.heat += m.heat * 0.02;
+              other.vy -= 0.02 * m.heat;
+            }
+          }
+        }
+
+        // Кипение
+        if (m.glued && m.heat > 1.0 && !isGhost) {
+          m.vy -= BOIL_IMPULSE * (0.5 + Math.random() * 0.5);
+          m.vx += (Math.random() - 0.5) * 1.5;
+          m.heat *= 0.2;
+          if (Math.random() < 0.3) {
+            m.glued = false;
+            m.groupId = null;
+          }
+        }
+
+        // ПОТОЛОК: гасит скорость
+        if (m.y < RADIUS + 4 && !isGhost) {
+          const coldFactor = Math.max(0, 1 - (ceilTemp + 50) / 100);
+          if (coldFactor > 0.1) {
+            m.vx *= (1 - 0.4 * coldFactor);
+            m.vy *= (1 - 0.5 * coldFactor);
+            if (m.vy < 0) m.vy = 0;
+          }
+        }
+
+        // Высокая температура разбивает группы
+        if (m.glued && localTemp > 70 && Math.random() < 0.01) {
+          m.glued = false;
+          m.groupId = null;
+          m.vx += (Math.random() - 0.5) * 2;
+          m.vy += (Math.random() - 0.5) * 2;
+        }
+
+        // Финальное ограничение
+        const sp2 = Math.hypot(m.vx, m.vy);
+        const maxSp2 = isGhost ? MAX_SPEED * 2 : (m.glued ? 3.5 : MAX_SPEED * 1.5);
+        if (sp2 > maxSp2) {
+          m.vx = (m.vx / sp2) * maxSp2;
+          m.vy = (m.vy / sp2) * maxSp2;
+        }
+      }
+
+      // 4. Разрешение перекрытий (проницаемые пропускаем)
+      for (let iter = 0; iter < 3; iter++) {
+        for (let i = 0; i < molecules.length; i++) {
+          const m = molecules[i];
+          if (m.ghostTimer > 0) continue;
+          for (let j = i + 1; j < molecules.length; j++) {
+            const other = molecules[j];
+            if (other.ghostTimer > 0) continue;
+            const dx = other.x - m.x;
+            const dy = other.y - m.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < MIN_DISTANCE && dist > 0.01) {
+              const overlap = MIN_DISTANCE - dist;
+              const nx = dx / dist, ny = dy / dist;
+              m.x -= nx * overlap * 0.5;
+              m.y -= ny * overlap * 0.5;
+              other.x += nx * overlap * 0.5;
+              other.y += ny * overlap * 0.5;
+              const vn = (other.vx - m.vx) * nx + (other.vy - m.vy) * ny;
+              if (vn < 0) {
+                const impulse = vn * 0.5;
+                m.vx += impulse * nx;
+                m.vy += impulse * ny;
+                other.vx -= impulse * nx;
+                other.vy -= impulse * ny;
+              }
+            }
+          }
+        }
+      }
+
+      // 5. Статистика
+      let gluedCount = 0, freeCount = 0, ghostCount = 0;
+      for (let m of molecules) {
+        if (m.ghostTimer > 0) ghostCount++;
+        if (m.glued && m.groupId !== null) gluedCount++;
+        else freeCount++;
+      }
+      gluedCountEl.textContent = gluedCount;
+      freeCountEl.textContent = freeCount;
+      ghostCountEl.textContent = ghostCount;
+    }
+
+    function draw() {
+      const grad = ctx.createLinearGradient(0, 0, 0, H);
+      const ceilFactor = Math.max(0, Math.min(1, (ceilTemp + 50) / 150));
+      const floorFactor = Math.max(0, Math.min(1, floorTemp / 200));
+      const rTop = Math.floor(15 + 30 * ceilFactor);
+      const gTop = Math.floor(25 + 50 * ceilFactor);
+      const bTop = Math.floor(70 + 80 * ceilFactor);
+      const rBot = Math.floor(70 + 130 * floorFactor);
+      const gBot = Math.floor(20 + 70 * floorFactor);
+      const bBot = Math.floor(10 + 30 * floorFactor);
+      grad.addColorStop(0, `rgb(${rTop}, ${gTop}, ${bTop})`);
+      grad.addColorStop(0.5, `rgb(25, 35, 55)`);
+      grad.addColorStop(1, `rgb(${rBot}, ${gBot}, ${bBot})`);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.font = 'bold 14px "Segoe UI", sans-serif';
+      ctx.fillStyle = 'rgba(255, 200, 150, 0.7)';
+      ctx.fillText('🔥 ПЛИТА', 20, H - 18);
+      ctx.fillStyle = 'rgba(150, 210, 255, 0.7)';
+      ctx.fillText('❄️ ЛЁД', 20, 28);
+
+      // Связи (только между не-проницаемыми)
+      for (let i = 0; i < molecules.length; i++) {
+        const m = molecules[i];
+        if (!m.glued || m.ghostTimer > 0) continue;
+        for (let j = i + 1; j < molecules.length; j++) {
+          const other = molecules[j];
+          if (!other.glued || other.ghostTimer > 0) continue;
+          const dist = Math.hypot(other.x - m.x, other.y - m.y);
+          if (dist < GLUE_DISTANCE * 1.8) {
+            ctx.beginPath();
+            ctx.moveTo(m.x, m.y);
+            ctx.lineTo(other.x, other.y);
+            ctx.strokeStyle = `rgba(160, 210, 255, ${0.4 * (1 - dist / (GLUE_DISTANCE * 1.8))})`;
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Шарики
+      for (let m of molecules) {
+        const speed = Math.hypot(m.vx, m.vy);
+        const isGhost = m.ghostTimer > 0;
+        let color;
+
+        if (isGhost) {
+          // Проницаемый — жёлтый с пульсацией
+          const pulse = 0.5 + 0.5 * Math.sin(time * 15 + m.x);
+          color = `hsl(${50 + pulse * 10}, 100%, ${65 + pulse * 10}%)`;
+        } else if (m.glued) {
+          const heatColor = Math.min(1, m.heat * 0.8);
+          color = `hsl(${195 - heatColor * 40}, ${75 + heatColor * 15}%, ${72 - heatColor * 20}%)`;
+        } else if (m.heat > 0.5) {
+          color = `hsl(${30 + Math.sin(time * 3 + m.y) * 20}, 100%, 65%)`;
+        } else if (speed > 1.8) {
+          color = `hsl(${20 + Math.sin(time * 2 + m.y) * 15}, 90%, 65%)`;
+        } else if (speed > 0.8) {
+          color = `hsl(${50 + Math.sin(time + m.x) * 20}, 80%, 65%)`;
+        } else {
+          color = `hsl(${200 + Math.sin(time * 0.5 + m.y) * 20}, 80%, 65%)`;
+        }
+
+        // Проницаемые — полупрозрачные
+        const alpha = isGhost ? 0.45 : 1.0;
+
+        ctx.globalAlpha = alpha;
+        ctx.shadowColor = isGhost ? '#ffd966' : (m.glued ? '#a8d8ff' : (m.heat > 0.5 ? '#ff8a4a' : (speed > 1.8 ? '#ff8a4a' : '#6ec3ff')));
+        ctx.shadowBlur = isGhost ? 20 : (m.glued ? 12 : (m.heat > 0.5 ? 15 : (speed > 1.8 ? 12 : 8)));
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, isGhost ? RADIUS * 1.3 : (RADIUS + (m.glued ? 0.5 : 0)), 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+
+        ctx.shadowBlur = 0;
+        ctx.globalAlpha = 1.0;
+
+        // Блик
+        ctx.beginPath();
+        ctx.arc(m.x - RADIUS * 0.3, m.y - RADIUS * 0.3, RADIUS * 0.25, 0, Math.PI * 2);
+        ctx.fillStyle = isGhost ? 'rgba(255, 255, 200, 0.9)' : 'rgba(255,255,255,0.7)';
+        ctx.fill();
+
+        // Кольцо
+        if (isGhost) {
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, RADIUS * 1.8, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(255, 220, 100, ${0.3 + 0.3 * Math.sin(time * 10 + m.x)})`;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        } else if (m.glued) {
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, RADIUS + 2.5, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(180, 220, 255, 0.35)';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+      }
+
+      // Тепловые волны
+      if (floorTemp > 50) {
+        const intensity = Math.min(1, (floorTemp - 50) / 150);
+        for (let i = 0; i < 6; i++) {
+          const offset = (time * 2 + i * 1.5) % 6;
+          const y = H - 10 - offset * 15;
+          const alpha = 0.15 * intensity * (1 - offset / 6);
+          ctx.beginPath();
+          ctx.moveTo(30 + i * 90, y);
+          ctx.lineTo(60 + i * 90, y - 20);
+          ctx.strokeStyle = `rgba(255, 150, 80, ${alpha})`;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+      }
+
+      // Морозные узоры
+      if (ceilTemp < 0) {
+        const intensity = Math.min(1, -ceilTemp / 50);
+        ctx.fillStyle = `rgba(180, 220, 255, ${0.06 * intensity})`;
+        for (let i = 0; i < 5; i++) {
+          ctx.beginPath();
+          ctx.arc(W * 0.2 + i * 100, 10 + i * 8, 25 + i * 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    function animate() {
+      updateSimulation();
+      draw();
+      requestAnimationFrame(animate);
+    }
+
+    floorSlider.addEventListener('input', (e) => {
+      floorTemp = parseFloat(e.target.value);
+      floorVal.textContent = floorTemp + ' °C';
+    });
+    ceilSlider.addEventListener('input', (e) => {
+      ceilTemp = parseFloat(e.target.value);
+      ceilVal.textContent = ceilTemp + ' °C';
+    });
+    gravSlider.addEventListener('input', (e) => {
+      gravity = parseFloat(e.target.value);
+      gravVal.textContent = gravity.toFixed(2);
+    });
+
+    function init() {
+      initMolecules();
+      floorVal.textContent = floorTemp + ' °C';
+      ceilVal.textContent = ceilTemp + ' °C';
+      gravVal.textContent = gravity.toFixed(2);
+      animate();
+    }
+
+    init();
+  })();
+</script>
+</body>
+</html>
